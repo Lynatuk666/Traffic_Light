@@ -1,7 +1,9 @@
+from turtle import reset
 from django.shortcuts import render
 from django.core.paginator import Paginator, EmptyPage
 from django.http import JsonResponse, request
 from .models import Employee, Department
+from .utils import get_page_number, paginate_queryset, json_paginated_response
 
 
 def department_tree(request):
@@ -14,32 +16,17 @@ def department_tree(request):
 
 def department_employees(request: request, department_id: int) -> JsonResponse:
 
-    per_page = 30
-    page_param = request.GET.get('page', '1')
-    try:
-        page_number = int(page_param)
-        if page_number < 1:
-            page_number = 1
-    except (ValueError, TypeError):
-        page_number = 1
+    page_number = get_page_number(request)
 
     qs = Employee.objects.filter(
         department_id=department_id).values(
             'id', 'full_name', 'position', 'salary'
     )
-    paginator = Paginator(qs, per_page)
+    result = paginate_queryset(qs, page_number, per_page=30)
 
-    try:
-        page = paginator.page(page_number)
-    except EmptyPage:
-        return JsonResponse({
-            'employees': [], 
-            'page': page_number, 
-            'num_pages': paginator.num_pages
-        })
 
-    return JsonResponse({
-        'employees': list(page.object_list),
-        'page': page_number,
-        'num_pages': paginator.num_pages,
-    })
+    return json_paginated_response(
+        page=result['page_number'], 
+        data_key='employees', 
+        data=list(result['page'].object_list)
+    )
