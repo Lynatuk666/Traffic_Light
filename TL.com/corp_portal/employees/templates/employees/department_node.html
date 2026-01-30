@@ -1,0 +1,26 @@
+<li class="list-group-item">
+
+    <button
+        class="btn btn-sm btn-outline-secondary me-2"
+        data-bs-toggle="collapse"
+        data-bs-target="#dept-{{ department.id }}"
+        onclick="loadEmployees({{ department.id }})"
+    >
+        +
+    </button>
+
+    <strong>{{ department.name }}</strong>
+
+    <div class="collapse mt-2" id="dept-{{ department.id }}">
+        {% if department.children.all %}
+            <ul class="list-group mb-2">
+                {% for child in department.children.all %}
+                    {% include "employees/department_node.html" with department=child %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div id="employees-{{ department.id }}"></div>
+    </div>
+
+</li>

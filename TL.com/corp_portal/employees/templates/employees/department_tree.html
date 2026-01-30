@@ -1,0 +1,12 @@
+{% extends "employees/base.html" %}
+{% block title %}Departments{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">Структура подразделений</h1>
+
+<ul class="list-group">
+    {% for dept in departments %}
+        {% include "employees/department_node.html" with department=dept %}
+    {% endfor %}
+</ul>
+{% endblock %}
