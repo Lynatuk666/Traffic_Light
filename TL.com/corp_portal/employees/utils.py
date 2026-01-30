@@ -2,7 +2,6 @@
 from django.core.paginator import Paginator, EmptyPage, InvalidPage
 from django.http import JsonResponse
 
-PAGINATION_PER_PAGE = 30
 
 def get_page_number(request, default=1) -> int:
     """Валидация и получение номера страницы из запроса"""
@@ -13,7 +12,7 @@ def get_page_number(request, default=1) -> int:
     except (ValueError, TypeError):
         return default
 
-def paginate_queryset(queryset, page_number:int, per_page=PAGINATION_PER_PAGE) -> dict:
+def paginate_queryset(queryset, page_number:int, per_page:int) -> dict:
     """Пагинация queryset c обработкой ошибок"""
     paginator = Paginator(queryset, per_page)
     try:
